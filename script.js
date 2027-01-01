@@ -861,7 +861,16 @@ function initMandapCurtain() {
   const sideGarlands = document.getElementById('side-garlands');
   if (!curtain || !openBtn) return;
 
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  window.scrollTo(0, 0);
+
   function openCurtain() {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
     SacredAudio.switchToKarpurGauram();
     if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
       DeviceMotionEvent.requestPermission().catch(() => {});
@@ -873,6 +882,7 @@ function initMandapCurtain() {
     if (REDUCED_MOTION) {
       curtain.classList.add('is-opened');
       if (sideGarlands) sideGarlands.classList.add('is-active');
+      window.dispatchEvent(new CustomEvent('mandap:opened'));
       return;
     }
 
@@ -880,6 +890,8 @@ function initMandapCurtain() {
     setTimeout(() => {
       curtain.classList.add('is-opened');
       if (sideGarlands) sideGarlands.classList.add('is-active');
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      window.dispatchEvent(new CustomEvent('mandap:opened'));
     }, 950);
   }
 
@@ -889,6 +901,75 @@ function initMandapCurtain() {
       openCurtain();
     }
   });
+}
+
+function initSmartScrollHint() {
+  const btn = document.getElementById('smart-scroll-hint');
+  const curtain = document.getElementById('mandap-curtain');
+  if (!btn) return;
+
+  let idleTimer = null;
+  let morphTimer = null;
+  let isOpened = curtain ? curtain.classList.contains('is-opened') : true;
+
+  function isNearBottom() {
+    const docHeight = document.documentElement.scrollHeight;
+    return window.scrollY + window.innerHeight >= docHeight - 90;
+  }
+
+  function hideHint() {
+    clearTimeout(morphTimer);
+    btn.classList.remove('is-visible', 'is-flower');
+    setTimeout(() => {
+      if (!btn.classList.contains('is-visible')) {
+        btn.hidden = true;
+      }
+    }, 450);
+  }
+
+  function showAndMorphHint() {
+    if (!isOpened || document.hidden || isNearBottom()) return;
+    btn.hidden = false;
+    btn.classList.remove('is-flower');
+    requestAnimationFrame(() => {
+      btn.classList.add('is-visible');
+    });
+
+    clearTimeout(morphTimer);
+    morphTimer = setTimeout(() => {
+      if (btn.classList.contains('is-visible')) {
+        btn.classList.add('is-flower');
+      }
+    }, 2200);
+  }
+
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    hideHint();
+    if (!isOpened || isNearBottom()) return;
+    idleTimer = setTimeout(showAndMorphHint, 5000);
+  }
+
+  btn.addEventListener('click', () => {
+    const sections = Array.from(document.querySelectorAll('main section[id]'));
+    const nextSec = sections.find((sec) => sec.getBoundingClientRect().top > 90);
+    if (nextSec) {
+      nextSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollBy({ top: window.innerHeight * 0.75, behavior: 'smooth' });
+    }
+    resetIdleTimer();
+  });
+
+  window.addEventListener('scroll', resetIdleTimer, { passive: true });
+  window.addEventListener('mandap:opened', () => {
+    isOpened = true;
+    resetIdleTimer();
+  });
+
+  if (isOpened) {
+    resetIdleTimer();
+  }
 }
 
 /* ==========================================================================
@@ -1535,6 +1616,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCurtain3DGanesha();
   initSideGarlands();
   initMandapCurtain();
+  initSmartScrollHint();
   initStickyNavObserver();
   initThreeThala();
   initFallingPetals();

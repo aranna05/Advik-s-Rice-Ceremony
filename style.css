@@ -1152,6 +1152,88 @@ body {
 }
 
 /* ==========================================================================
+   Smart Idle Swipe-Down -> Flower Hint (Bottom-Right)
+   ========================================================================== */
+.smart-scroll-hint {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 95;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  background: radial-gradient(circle at 35% 30%, rgba(107, 15, 37, 0.95), rgba(42, 4, 13, 0.96));
+  color: var(--gold);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(245, 154, 22, 0.35);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(18px) scale(0.75);
+  pointer-events: none;
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+}
+
+.smart-scroll-hint[hidden] {
+  display: none;
+}
+
+.smart-scroll-hint.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.smart-scroll-hint .hint-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.smart-scroll-hint .hint-icon--arrow {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  animation: swipeDownNudge 1.4s ease-in-out infinite;
+}
+
+.smart-scroll-hint .hint-icon--flower {
+  opacity: 0;
+  transform: scale(0.4) rotate(-90deg);
+}
+
+.smart-scroll-hint.is-flower .hint-icon--arrow {
+  opacity: 0;
+  transform: scale(0.45) rotate(90deg);
+  animation: none;
+}
+
+.smart-scroll-hint.is-flower .hint-icon--flower {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  animation: flowerBloomSpin 5s linear infinite;
+}
+
+@keyframes swipeDownNudge {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(4px); }
+}
+
+@keyframes flowerBloomSpin {
+  0% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.06) rotate(180deg); }
+  100% { transform: scale(1) rotate(360deg); }
+}
+
+/* ==========================================================================
    Responsive Breakpoints (Mobile-First 360px -> Desktop)
    ========================================================================== */
 @media (max-width: 480px) {
