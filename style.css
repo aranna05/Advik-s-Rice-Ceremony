@@ -96,21 +96,28 @@ body {
 
 .garland-col {
   display: flex;
-  gap: 2px;
+  gap: 3px;
   height: 100vh;
-  padding: 0 2px;
+  padding: 0 3px;
 }
 
 .garland-strand {
-  width: 13px;
+  width: 14px;
   height: 106vh;
   margin-top: -3vh;
   pointer-events: auto;
   cursor: pointer;
   transform-origin: top center;
-  transform: translateY(-105%);
+  transform: translate3d(0, -105%, 0);
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+}
+
+.garland-strand.is-live {
+  transition: none;
 }
 
 .garland-svg {
@@ -118,6 +125,7 @@ body {
   height: 100%;
   display: block;
   transform-origin: top center;
+  will-change: transform;
   animation: garlandBreeze 4.4s ease-in-out infinite alternate;
 }
 
@@ -1238,11 +1246,11 @@ body {
    ========================================================================== */
 @media (max-width: 480px) {
   .garland-strand {
-    width: 11px;
+    width: 14px;
   }
 
   .container {
-    padding: 0 3.05rem;
+    padding: 0 3.15rem;
   }
 
   .mandap-frame {

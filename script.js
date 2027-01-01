@@ -699,80 +699,100 @@ function initCurtain3DGanesha() {
 /* ==========================================================================
    4. Temple-Door Entrance & Hanging Side Garlands (4 Left + 4 Right)
    ========================================================================== */
-function buildMarigoldGarlandSVG() {
+function buildMarigoldGarlandSVG(strandIdx = 0) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 32 900');
+  svg.setAttribute('viewBox', '0 0 36 900');
   svg.setAttribute('preserveAspectRatio', 'xMidYMin slice');
   svg.setAttribute('class', 'garland-svg');
 
   const thread = document.createElementNS(ns, 'line');
-  thread.setAttribute('x1', '16');
+  thread.setAttribute('x1', '18');
   thread.setAttribute('y1', '0');
-  thread.setAttribute('x2', '16');
+  thread.setAttribute('x2', '18');
   thread.setAttribute('y2', '900');
-  thread.setAttribute('stroke', '#f0c560');
-  thread.setAttribute('stroke-width', '1.8');
+  thread.setAttribute('stroke', 'rgba(240, 197, 96, 0.72)');
+  thread.setAttribute('stroke-width', '1.4');
   svg.appendChild(thread);
 
-  for (let y = 18; y < 888; y += 32) {
-    // Lush mango-leaf cluster every 3rd blossom
-    if ((y - 18) % 96 === 0) {
+  // Alternate 2 clean flower types (Marigold & Crimson-Cream Blossom) with airy spacing
+  let stepIndex = 0;
+  for (let y = 22; y < 884; y += 40) {
+    // Subtle small leaf pair only every 4th flower so it stays airy and never looks cluttered
+    if (stepIndex % 4 === 0) {
       const leafL = document.createElementNS(ns, 'path');
-      leafL.setAttribute('d', `M16,${y} C5,${y + 2} 2,${y + 12} 6,${y + 17} C11,${y + 13} 14,${y + 7} 16,${y}Z`);
+      leafL.setAttribute('d', `M18,${y - 12} C10,${y - 11} 7,${y - 5} 11,${y - 2} C14,${y - 4} 16,${y - 8} 18,${y - 12}Z`);
       leafL.setAttribute('fill', '#2e6f40');
       const leafR = document.createElementNS(ns, 'path');
-      leafR.setAttribute('d', `M16,${y} C27,${y + 2} 30,${y + 12} 26,${y + 17} C21,${y + 13} 18,${y + 7} 16,${y}Z`);
-      leafR.setAttribute('fill', '#21542f');
+      leafR.setAttribute('d', `M18,${y - 12} C26,${y - 11} 29,${y - 5} 25,${y - 2} C22,${y - 4} 20,${y - 8} 18,${y - 12}Z`);
+      leafR.setAttribute('fill', '#235932');
       svg.append(leafL, leafR);
     }
 
-    // Scalloped 10-petal marigold blossom
     const flowerGroup = document.createElementNS(ns, 'g');
-    flowerGroup.setAttribute('transform', `translate(16, ${y})`);
-    const isDeepOrange = (y - 18) % 64 === 0;
-    const outerColor = isDeepOrange ? '#f5820d' : '#ffae2b';
-    const innerColor = isDeepOrange ? '#ffb703' : '#ffd166';
+    flowerGroup.setAttribute('transform', `translate(18, ${y})`);
 
-    for (let p = 0; p < 10; p++) {
-      const petal = document.createElementNS(ns, 'ellipse');
-      petal.setAttribute('rx', '3.8');
-      petal.setAttribute('ry', '11.5');
-      petal.setAttribute('transform', `rotate(${p * 36})`);
-      petal.setAttribute('fill', outerColor);
-      petal.setAttribute('stroke', '#b84f04');
-      petal.setAttribute('stroke-width', '0.5');
-      flowerGroup.appendChild(petal);
+    const useSecondType = (stepIndex + strandIdx) % 3 === 1;
+
+    if (!useSecondType) {
+      // Type 1: Crisp 8-petal Marigold (গাঁদা)
+      const isDeepOrange = stepIndex % 2 === 0;
+      const outerColor = isDeepOrange ? '#f5820d' : '#ffae2b';
+      const innerColor = isDeepOrange ? '#ffb703' : '#ffd166';
+
+      for (let p = 0; p < 8; p++) {
+        const petal = document.createElementNS(ns, 'ellipse');
+        petal.setAttribute('rx', '4.1');
+        petal.setAttribute('ry', '10.5');
+        petal.setAttribute('transform', `rotate(${p * 45})`);
+        petal.setAttribute('fill', outerColor);
+        petal.setAttribute('stroke', '#b84f04');
+        petal.setAttribute('stroke-width', '0.45');
+        flowerGroup.appendChild(petal);
+      }
+
+      const innerRing = document.createElementNS(ns, 'circle');
+      innerRing.setAttribute('r', '5.6');
+      innerRing.setAttribute('fill', innerColor);
+      const core = document.createElementNS(ns, 'circle');
+      core.setAttribute('r', '2.5');
+      core.setAttribute('fill', '#9c3603');
+      flowerGroup.append(innerRing, core);
+    } else {
+      // Type 2: Delicate 5-petal Crimson-Pink Blossom (জবা / মঙ্গল পুষ্প)
+      for (let p = 0; p < 5; p++) {
+        const petal = document.createElementNS(ns, 'ellipse');
+        petal.setAttribute('cx', '0');
+        petal.setAttribute('cy', '-6.2');
+        petal.setAttribute('rx', '4.6');
+        petal.setAttribute('ry', '6.8');
+        petal.setAttribute('transform', `rotate(${p * 72})`);
+        petal.setAttribute('fill', p % 2 === 0 ? '#e63956' : '#ff5c7a');
+        petal.setAttribute('stroke', '#fff3d9');
+        petal.setAttribute('stroke-width', '0.35');
+        flowerGroup.appendChild(petal);
+      }
+
+      const core = document.createElementNS(ns, 'circle');
+      core.setAttribute('r', '3.1');
+      core.setAttribute('fill', '#ffd166');
+      const dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('r', '1.3');
+      dot.setAttribute('fill', '#fff3d9');
+      flowerGroup.append(core, dot);
     }
 
-    for (let p = 0; p < 6; p++) {
-      const innerPetal = document.createElementNS(ns, 'ellipse');
-      innerPetal.setAttribute('rx', '2.8');
-      innerPetal.setAttribute('ry', '7.2');
-      innerPetal.setAttribute('transform', `rotate(${p * 60 + 15})`);
-      innerPetal.setAttribute('fill', innerColor);
-      flowerGroup.appendChild(innerPetal);
-    }
-
-    const core = document.createElementNS(ns, 'circle');
-    core.setAttribute('r', '3.1');
-    core.setAttribute('fill', '#9c3603');
-    const pollen = document.createElementNS(ns, 'circle');
-    pollen.setAttribute('r', '1.4');
-    pollen.setAttribute('fill', '#fff3d9');
-    flowerGroup.append(core, pollen);
-
-    // Fragrant white jasmine bud between marigolds
-    const bud = document.createElementNS(ns, 'ellipse');
-    bud.setAttribute('cx', '16');
-    bud.setAttribute('cy', String(y + 16));
-    bud.setAttribute('rx', '3.2');
-    bud.setAttribute('ry', '4.2');
+    // Small pearl/jasmine spacer bead between flowers
+    const bud = document.createElementNS(ns, 'circle');
+    bud.setAttribute('cx', '18');
+    bud.setAttribute('cy', String(y + 20));
+    bud.setAttribute('r', '2.6');
     bud.setAttribute('fill', '#fff3d9');
     bud.setAttribute('stroke', '#f0c560');
     bud.setAttribute('stroke-width', '0.6');
 
     svg.append(flowerGroup, bud);
+    stepIndex += 1;
   }
   return svg;
 }
@@ -780,60 +800,83 @@ function buildMarigoldGarlandSVG() {
 function initSideGarlands() {
   const container = document.getElementById('side-garlands');
   if (!container) return;
-  const strands = container.querySelectorAll('.garland-strand');
-  strands.forEach((strand) => {
+  const strands = Array.from(container.querySelectorAll('.garland-strand'));
+  strands.forEach((strand, idx) => {
     if (!strand.hasChildNodes()) {
-      strand.appendChild(buildMarigoldGarlandSVG());
+      strand.appendChild(buildMarigoldGarlandSVG(idx));
     }
   });
 
   let motionAngle = 0;
   let targetMotionAngle = 0;
+  const pushStates = strands.map(() => ({ x: 0, rot: 0, targetX: 0, targetRot: 0 }));
 
   function applyStrandTransform(strand, pushX = 0, pushRot = 0) {
     const totalRot = pushRot + motionAngle;
-    const totalX = pushX + motionAngle * 1.4;
-    strand.style.transform = `translateY(0) translateX(${totalX.toFixed(1)}px) rotate(${totalRot.toFixed(1)}deg)`;
+    const totalX = pushX + motionAngle * 1.3;
+    strand.style.transform = `translate3d(${totalX.toFixed(1)}px, 0, 0) rotate(${totalRot.toFixed(1)}deg)`;
   }
 
-  function repelStrands(clientX, clientY) {
+  function updateRepelTargets(clientX, clientY) {
     if (REDUCED_MOTION) return;
-    strands.forEach((strand) => {
+    strands.forEach((strand, idx) => {
       const rect = strand.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const distX = Math.abs(clientX - centerX);
-      if (distX < 90 && clientY >= 0 && clientY <= window.innerHeight) {
+      if (distX < 95 && clientY >= 0 && clientY <= window.innerHeight) {
         const pushDir = clientX < centerX ? 1 : -1;
-        const strength = (1 - distX / 90) * 20;
-        applyStrandTransform(strand, pushDir * strength, pushDir * -strength * 0.45);
+        const strength = (1 - distX / 95) * 18;
+        pushStates[idx].targetX = pushDir * strength;
+        pushStates[idx].targetRot = pushDir * -strength * 0.45;
       } else {
-        applyStrandTransform(strand, 0, 0);
+        pushStates[idx].targetX = 0;
+        pushStates[idx].targetRot = 0;
       }
     });
   }
 
-  // Phone left/right tilt & shake physics
+  function clearRepelTargets() {
+    pushStates.forEach((s) => {
+      s.targetX = 0;
+      s.targetRot = 0;
+    });
+  }
+
+  // Mark strands as live (remove entrance CSS transition) once drop-in finishes
+  window.addEventListener('mandap:opened', () => {
+    setTimeout(() => {
+      strands.forEach((s) => s.classList.add('is-live'));
+    }, 900);
+  });
+
+  // Smooth 60fps physics loop for Android, iPhone & Desktop
   if (!REDUCED_MOTION) {
     window.addEventListener('deviceorientation', (e) => {
       if (!container.classList.contains('is-active') || e.gamma === null) return;
-      targetMotionAngle = Math.max(-14, Math.min(14, e.gamma * 0.35));
+      targetMotionAngle = Math.max(-12, Math.min(12, e.gamma * 0.32));
     });
 
     window.addEventListener('devicemotion', (e) => {
       if (!container.classList.contains('is-active') || !e.accelerationIncludingGravity) return;
       const ax = e.accelerationIncludingGravity.x || 0;
       if (Math.abs(ax) > 4.5) {
-        targetMotionAngle = Math.max(-16, Math.min(16, ax * 1.6));
+        targetMotionAngle = Math.max(-14, Math.min(14, ax * 1.4));
       }
     });
 
     function tickGarlandMotion() {
       if (container.classList.contains('is-active')) {
-        motionAngle += (targetMotionAngle - motionAngle) * 0.12;
-        targetMotionAngle *= 0.94;
-        if (Math.abs(motionAngle) > 0.08) {
-          strands.forEach((s) => applyStrandTransform(s, 0, 0));
-        }
+        motionAngle += (targetMotionAngle - motionAngle) * 0.14;
+        targetMotionAngle *= 0.93;
+
+        strands.forEach((s, idx) => {
+          const st = pushStates[idx];
+          st.x += (st.targetX - st.x) * 0.18;
+          st.rot += (st.targetRot - st.rot) * 0.18;
+          if (s.classList.contains('is-live')) {
+            applyStrandTransform(s, st.x, st.rot);
+          }
+        });
       }
       requestAnimationFrame(tickGarlandMotion);
     }
@@ -842,17 +885,21 @@ function initSideGarlands() {
 
   window.addEventListener('pointermove', (e) => {
     if (!container.classList.contains('is-active')) return;
-    repelStrands(e.clientX, e.clientY);
+    updateRepelTargets(e.clientX, e.clientY);
   });
+
+  window.addEventListener('touchstart', (e) => {
+    if (!container.classList.contains('is-active') || !e.touches[0]) return;
+    updateRepelTargets(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
 
   window.addEventListener('touchmove', (e) => {
     if (!container.classList.contains('is-active') || !e.touches[0]) return;
-    repelStrands(e.touches[0].clientX, e.touches[0].clientY);
+    updateRepelTargets(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
 
-  window.addEventListener('touchend', () => {
-    strands.forEach((strand) => applyStrandTransform(strand, 0, 0));
-  });
+  window.addEventListener('touchend', clearRepelTargets, { passive: true });
+  window.addEventListener('touchcancel', clearRepelTargets, { passive: true });
 }
 
 function initMandapCurtain() {
