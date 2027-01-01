@@ -14,9 +14,9 @@ const CONFIG = {
   time: 'সকাল ১০:৩০ ঘটিকা',
   departureTime: 'দুপুর ১:০০ ঘটিকা',
   phone: '+8801873918105',
-  photo: 'IMG_6191.PNG',
-  shankhaSrc: 'শঙ্খ ধ্বনি UJJWAL 5.0.mp3',
-  audioSrc: 'Karpur Gauram Karunavataram New Karpur Aarti - full song Rahul Vaidya.mp3',
+  photo: 'image/IMG_6191.PNG',
+  shankhaSrc: 'music/শঙ্খ ধ্বনি UJJWAL 5.0.mp3',
+  audioSrc: 'music/Karpur Gauram Karunavataram New Karpur Aarti - full song Rahul Vaidya.mp3',
   googleSheetWebhookUrl: 'https://script.google.com/macros/s/AKfycbwoiMtpmuOtv4z8RdVRToHAodvzw3KQwr3rj9QClfAwXE-IXFlSPtUyCUUbbgp7cUN-/exec', // Paste deployed Google Apps Script Web App URL here
   emptyText: 'শীঘ্রই জানানো হবে',
   storageKey: 'advik_annaprashan_blessings'
@@ -184,9 +184,10 @@ const SacredAudio = {
   masterGain: null,
   shankhaEl: null,
   audioEl: null,
-  enabled: true,       // Initially ON as requested
+  enabled: false,      // Starts OFF; user taps button to turn ON
   mode: 'shankha',     // 'shankha' on front door -> 'karpur' after door opens
   isPlaying: false,
+  pausedByBackground: false,
   melodyTimer: null,
   noteIndex: 0,
 
@@ -286,14 +287,83 @@ const SacredAudio = {
     return this.shankhaEl;
   },
 
+  bindShankhaUnlock() {
+    if (this._unlockBound) return;
+    this._unlockBound = true;
+    const events = ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'];
+    const unlock = () => {
+      if (this.mode !== 'shankha' || !this.enabled || document.hidden) return;
+      const el = this.getShankhaEl();
+      if (!el) return;
+      el.volume = 0.5;
+      el.play().then(() => {
+        this.isPlaying = true;
+        this.syncButtons();
+        this.unbindShankhaUnlock();
+      }).catch(() => {});
+    };
+    this._unlockHandler = unlock;
+    this._unlockEvents = events;
+    events.forEach((evt) => {
+      window.addEventListener(evt, unlock, { capture: true, passive: true });
+    });
+  },
+
+  unbindShankhaUnlock() {
+    if (!this._unlockBound || !this._unlockHandler || !this._unlockEvents) return;
+    this._unlockEvents.forEach((evt) => {
+      window.removeEventListener(evt, this._unlockHandler, { capture: true });
+    });
+    this._unlockBound = false;
+    this._unlockHandler = null;
+    this._unlockEvents = null;
+  },
+
+  tryAutoplayOnLoad() {
+    if (this.mode !== 'shankha' || document.hidden) {
+      this.enabled = false;
+      this.isPlaying = false;
+      this.syncButtons();
+      return;
+    }
+    const el = this.getShankhaEl();
+    if (!el) {
+      this.enabled = false;
+      this.syncButtons();
+      return;
+    }
+    el.volume = 0.5;
+    const attempt = el.play();
+    if (attempt && typeof attempt.then === 'function') {
+      attempt.then(() => {
+        this.enabled = true;
+        this.isPlaying = true;
+        this.syncButtons();
+      }).catch(() => {
+        this.enabled = false;
+        this.isPlaying = false;
+        this.syncButtons();
+      });
+    } else if (!el.paused) {
+      this.enabled = true;
+      this.isPlaying = true;
+      this.syncButtons();
+    } else {
+      this.enabled = false;
+      this.isPlaying = false;
+      this.syncButtons();
+    }
+  },
+
   startShankhaLoop() {
-    if (!this.enabled || this.mode !== 'shankha') return;
+    if (!this.enabled || this.mode !== 'shankha' || document.hidden) return;
     const el = this.getShankhaEl();
     if (!el) return;
     el.volume = 0.5;
     if (!el.paused) {
       this.isPlaying = true;
       this.syncButtons();
+      this.unbindShankhaUnlock();
       return;
     }
 
@@ -302,25 +372,70 @@ const SacredAudio = {
       attempt.then(() => {
         this.isPlaying = true;
         this.syncButtons();
+        this.unbindShankhaUnlock();
       }).catch(() => {
-        // Chrome blocks unmuted autoplay before first user gesture; start silently on any tap/click/key
-        if (!this._unlockBound) {
-          this._unlockBound = true;
-          const unlock = () => {
-            if (this.mode === 'shankha' && this.enabled && el.paused) {
-              el.volume = 0.5;
+        if (!this._canplayBound) {
+          this._canplayBound = true;
+          const retryPlay = () => {
+            if (this.mode === 'shankha' && this.enabled && !document.hidden && el.paused) {
               el.play().then(() => {
                 this.isPlaying = true;
                 this.syncButtons();
+                this.unbindShankhaUnlock();
               }).catch(() => {});
             }
           };
-          ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
-            window.addEventListener(evt, unlock, { capture: true, once: true, passive: true });
-          });
+          el.addEventListener('canplay', retryPlay, { once: true });
+          window.addEventListener('load', retryPlay, { once: true });
         }
+        this.bindShankhaUnlock();
       });
     }
+  },
+
+  pauseForBackground() {
+    this.pausedByBackground = true;
+    this.isPlaying = false;
+    const shankha = this.getShankhaEl();
+    if (shankha && !shankha.paused) {
+      shankha.pause();
+    }
+    if (this.audioEl && !this.audioEl.paused) {
+      this.audioEl.pause();
+    }
+    if (this.melodyTimer) {
+      clearTimeout(this.melodyTimer);
+      this.melodyTimer = null;
+    }
+    if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
+    }
+  },
+
+  resumeFromBackground() {
+    if (document.hidden || !this.enabled) return;
+    this.pausedByBackground = false;
+    if (this.mode === 'shankha') {
+      this.startShankhaLoop();
+    } else {
+      this.startDrone();
+    }
+  },
+
+  bindVisibilityHandlers() {
+    if (this._visibilityBound) return;
+    this._visibilityBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.pauseForBackground();
+      } else {
+        this.resumeFromBackground();
+      }
+    });
+    window.addEventListener('pagehide', () => this.pauseForBackground());
+    window.addEventListener('pageshow', () => {
+      if (!document.hidden) this.resumeFromBackground();
+    });
   },
 
   stopShankha() {
@@ -333,15 +448,18 @@ const SacredAudio = {
 
   switchToKarpurGauram() {
     this.mode = 'karpur';
+    this.enabled = true;
+    this.unbindShankhaUnlock();
     this.stopShankha();
     this.isPlaying = false;
-    if (this.enabled) {
+    if (!document.hidden) {
       this.startDrone();
     }
     this.syncButtons();
   },
 
   startDrone() {
+    if (document.hidden) return;
     const domAudio = document.getElementById('bg-music');
     if (domAudio) {
       this.audioEl = domAudio;
@@ -446,8 +564,9 @@ function initAudioControls() {
   const navBtn = document.getElementById('bg-sound-toggle');
   if (curtainBtn) curtainBtn.addEventListener('click', () => SacredAudio.toggle());
   if (navBtn) navBtn.addEventListener('click', () => SacredAudio.toggle());
+  SacredAudio.bindVisibilityHandlers();
   SacredAudio.syncButtons();
-  SacredAudio.startShankhaLoop();
+  SacredAudio.tryAutoplayOnLoad();
 }
 
 /* ==========================================================================
