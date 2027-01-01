@@ -910,6 +910,7 @@ function initSmartScrollHint() {
 
   let idleTimer = null;
   let morphTimer = null;
+  let cycleTimer = null;
   let isOpened = curtain ? curtain.classList.contains('is-opened') : true;
 
   function isNearBottom() {
@@ -917,8 +918,15 @@ function initSmartScrollHint() {
     return window.scrollY + window.innerHeight >= docHeight - 90;
   }
 
+  function clearTimers() {
+    clearTimeout(idleTimer);
+    clearTimeout(morphTimer);
+    clearTimeout(cycleTimer);
+  }
+
   function hideHint() {
     clearTimeout(morphTimer);
+    clearTimeout(cycleTimer);
     btn.classList.remove('is-visible', 'is-flower');
     setTimeout(() => {
       if (!btn.classList.contains('is-visible')) {
@@ -927,27 +935,32 @@ function initSmartScrollHint() {
     }, 450);
   }
 
-  function showAndMorphHint() {
-    if (!isOpened || document.hidden || isNearBottom()) return;
+  function runCycle() {
+    if (!isOpened || document.hidden || isNearBottom()) {
+      hideHint();
+      return;
+    }
     btn.hidden = false;
     btn.classList.remove('is-flower');
     requestAnimationFrame(() => {
       btn.classList.add('is-visible');
     });
 
+    // Show swipe-down icon for 3s, then spin as marigold flower for 5s, then repeat
     clearTimeout(morphTimer);
+    clearTimeout(cycleTimer);
     morphTimer = setTimeout(() => {
-      if (btn.classList.contains('is-visible')) {
-        btn.classList.add('is-flower');
-      }
-    }, 2200);
+      if (!btn.classList.contains('is-visible')) return;
+      btn.classList.add('is-flower');
+      cycleTimer = setTimeout(runCycle, 5000);
+    }, 3000);
   }
 
   function resetIdleTimer() {
-    clearTimeout(idleTimer);
+    clearTimers();
     hideHint();
     if (!isOpened || isNearBottom()) return;
-    idleTimer = setTimeout(showAndMorphHint, 5000);
+    idleTimer = setTimeout(runCycle, 5000);
   }
 
   btn.addEventListener('click', () => {
