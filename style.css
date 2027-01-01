@@ -1,0 +1,1214 @@
+/* ==========================================================================
+   অদ্বিক সাহার শুভ অন্নপ্রাশন — Mandap & Alpona Theme
+   Palette: Deep Alta Red #4a0818 | Marigold #f59a16 | Gold #f0c560 | Cream #fff3d9
+   ========================================================================== */
+
+:root {
+  --alta: #4a0818;
+  --alta-deep: #2a040d;
+  --alta-rich: #630c22;
+  --marigold: #f59a16;
+  --gold: #f0c560;
+  --gold-soft: rgba(240, 197, 96, 0.35);
+  --cream: #fff3d9;
+  --cream-muted: rgba(255, 243, 217, 0.82);
+  --font-heading: 'Galada', cursive;
+  --font-body: 'Hind Siliguri', sans-serif;
+  --radius-arch: 120px 120px 18px 18px;
+  --shadow-mandap: 0 20px 50px rgba(15, 2, 5, 0.65), inset 0 0 36px rgba(245, 154, 22, 0.14);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: var(--alta-deep);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--cream);
+  background:
+    radial-gradient(circle at 50% 10%, rgba(245, 154, 22, 0.28) 0%, rgba(74, 8, 24, 0.92) 48%, var(--alta-deep) 100%);
+  background-attachment: fixed;
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Accessibility Skip Link & Focus */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.65rem 1rem;
+  background: var(--gold);
+  color: var(--alta-deep);
+  font-weight: 700;
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Ambient Falling Marigold Petals */
+.petal-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ==========================================================================
+   Hanging Side Marigold Garlands (4 Left + 4 Right, Interactive Hover/Touch)
+   ========================================================================== */
+.side-garlands {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.side-garlands.is-active {
+  opacity: 1;
+}
+
+.garland-col {
+  display: flex;
+  gap: 2px;
+  height: 100vh;
+  padding: 0 2px;
+}
+
+.garland-strand {
+  width: 13px;
+  height: 106vh;
+  margin-top: -3vh;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: top center;
+  transform: translateY(-105%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+}
+
+.garland-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: top center;
+  animation: garlandBreeze 4.4s ease-in-out infinite alternate;
+}
+
+.garland-strand:nth-child(2) .garland-svg { animation-duration: 5.1s; animation-delay: -1.2s; }
+.garland-strand:nth-child(3) .garland-svg { animation-duration: 3.9s; animation-delay: -2.4s; }
+.garland-strand:nth-child(4) .garland-svg { animation-duration: 4.7s; animation-delay: -0.7s; }
+
+@keyframes garlandBreeze {
+  0% { transform: rotate(-1.6deg) skewX(-0.6deg); }
+  50% { transform: rotate(1.4deg) skewX(0.5deg); }
+  100% { transform: rotate(-1.1deg) skewX(-0.4deg); }
+}
+
+.side-garlands.is-active .garland-strand {
+  transform: translateY(0);
+}
+
+.side-garlands.is-active .garland-strand:nth-child(2) { transition-delay: 0.08s; }
+.side-garlands.is-active .garland-strand:nth-child(3) { transition-delay: 0.16s; }
+.side-garlands.is-active .garland-strand:nth-child(4) { transition-delay: 0.24s; }
+
+/* ==========================================================================
+   Temple-Door Entrance Curtain
+   ========================================================================== */
+.mandap-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #6b0f25 0%, var(--alta-deep) 78%);
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.mandap-curtain.is-opened {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.curtain-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(240, 197, 96, 0.04) 0px,
+      rgba(240, 197, 96, 0.04) 2px,
+      transparent 2px,
+      transparent 24px
+    ),
+    linear-gradient(180deg, #5d0b20 0%, #370511 100%);
+  border-bottom: 4px solid var(--gold);
+  transition: transform 1.05s cubic-bezier(0.77, 0, 0.175, 1);
+  display: flex;
+  align-items: center;
+}
+
+.curtain-door--left {
+  left: 0;
+  justify-content: flex-end;
+  border-right: 2px solid var(--gold);
+}
+
+.curtain-door--right {
+  right: 0;
+  justify-content: flex-start;
+  border-left: 2px solid var(--gold);
+}
+
+.mandap-curtain.is-opening .curtain-door--left {
+  transform: translateX(-100%);
+}
+
+.mandap-curtain.is-opening .curtain-door--right {
+  transform: translateX(100%);
+}
+
+.door-arch {
+  position: absolute;
+  inset: 14px;
+  border: 1.5px solid rgba(240, 197, 96, 0.4);
+  border-radius: 90px 90px 0 0;
+  pointer-events: none;
+}
+
+.door-knocker {
+  width: 24px;
+  height: 24px;
+  margin: 0 18px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 16px rgba(245, 154, 22, 0.65);
+  background: radial-gradient(circle, var(--gold), var(--marigold));
+}
+
+.curtain-center {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 1.4rem 1.25rem 1.5rem;
+  width: min(92vw, 370px);
+  background: radial-gradient(circle, rgba(74, 8, 24, 0.95) 0%, rgba(42, 4, 13, 0.94) 100%);
+  border: 2px solid var(--gold);
+  border-radius: 150px 150px 24px 24px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72), 0 0 32px rgba(245, 154, 22, 0.28);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.curtain-3d-wrap {
+  position: relative;
+  width: 100%;
+  height: 205px;
+  margin-bottom: 0.55rem;
+  border-radius: 120px 120px 18px 18px;
+  border: 2px solid rgba(240, 197, 96, 0.75);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, rgba(245, 154, 22, 0.22), rgba(26, 2, 8, 0.85) 75%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.curtain-ganesha-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+  display: block;
+  transform-origin: center bottom;
+  animation: ganeshaArrive 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ganeshaArrive {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.curtain-ganesha-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 209, 102, 0.22), transparent 62%);
+}
+
+#curtain-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.curtain-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.mandap-curtain.is-opening .curtain-center {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.ganesha-svg {
+  color: var(--gold);
+  filter: drop-shadow(0 0 10px rgba(245, 154, 22, 0.45));
+}
+
+.curtain-mantra {
+  margin: 0.4rem 0 0.2rem;
+  font-size: 0.95rem;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+
+.curtain-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 2.15rem;
+  font-weight: 400;
+  color: var(--cream);
+  line-height: 1.25;
+}
+
+.curtain-subtitle {
+  margin: 0.25rem 0 1.25rem;
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  color: var(--marigold);
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+.btn-gold,
+.btn-outline-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-gold {
+  border: 1.5px solid var(--cream);
+  background: linear-gradient(135deg, var(--gold) 0%, var(--marigold) 100%);
+  color: var(--alta-deep);
+  box-shadow: 0 6px 20px rgba(245, 154, 22, 0.35);
+}
+
+.btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(245, 154, 22, 0.5);
+}
+
+.btn-outline-gold {
+  border: 1.5px solid var(--gold);
+  background: rgba(74, 8, 24, 0.75);
+  color: var(--gold);
+}
+
+.btn-outline-gold:hover {
+  background: rgba(240, 197, 96, 0.16);
+  transform: translateY(-1px);
+}
+
+.btn-sm {
+  font-size: 0.88rem;
+  padding: 0.45rem 1rem;
+}
+
+/* ==========================================================================
+   Header, Swaying Toran, Hanging Lamps & Sticky Navigation
+   ========================================================================== */
+.site-header {
+  position: relative;
+  z-index: 30;
+}
+
+.toran-wrap {
+  position: relative;
+  width: 100%;
+  height: 76px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.toran-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.toran-sway {
+  transform-origin: top center;
+  animation: toranSway 6s ease-in-out infinite;
+}
+
+@keyframes toranSway {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(0.45deg) translateY(2px); }
+}
+
+.hanging-lamp {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: lampSway 4.8s ease-in-out infinite;
+}
+
+.hanging-lamp--left {
+  left: 14px;
+}
+
+.hanging-lamp--right {
+  right: 14px;
+  animation-delay: -2.2s;
+}
+
+.lamp-chain {
+  width: 2px;
+  height: 30px;
+  background: linear-gradient(180deg, var(--gold), var(--marigold));
+}
+
+.lamp-body {
+  position: relative;
+  width: 18px;
+  height: 22px;
+  border-radius: 50% 50% 40% 40%;
+  background: radial-gradient(circle at 50% 45%, #fff3d9 10%, var(--gold) 45%, #9c5b0b 100%);
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 18px rgba(245, 154, 22, 0.85);
+}
+
+.lamp-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 154, 22, 0.45), transparent 70%);
+}
+
+@keyframes lampSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+.sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  background: rgba(42, 4, 13, 0.9);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(240, 197, 96, 0.25);
+  border-bottom: 1.5px solid rgba(240, 197, 96, 0.45);
+}
+
+.nav-list {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-list::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-link {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 0.35rem 0.78rem;
+  border-radius: 999px;
+  color: var(--cream-muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-link:hover {
+  color: var(--gold);
+}
+
+.nav-link.is-active {
+  color: var(--alta-deep);
+  background: linear-gradient(135deg, var(--gold), var(--marigold));
+  border-color: var(--cream);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Layout & Mandap Arched Frames
+   ========================================================================== */
+.container {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 3.7rem;
+}
+
+.section {
+  position: relative;
+  z-index: 10;
+  padding: 2rem 0 1.25rem;
+  scroll-margin-top: 3.8rem;
+}
+
+.mandap-frame {
+  position: relative;
+  padding: 2.2rem 1.25rem 2rem;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(245, 154, 22, 0.16) 0%, rgba(74, 8, 24, 0.9) 55%, rgba(42, 4, 13, 0.96) 100%);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-arch);
+  box-shadow: var(--shadow-mandap);
+  text-align: center;
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out;
+}
+
+.mandap-frame::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px dashed rgba(240, 197, 96, 0.42);
+  border-radius: 112px 112px 12px 12px;
+  pointer-events: none;
+}
+
+.alpona-corner {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  color: var(--gold);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.alpona-corner--tl {
+  top: 12px;
+  left: 12px;
+}
+
+.alpona-corner--tr {
+  top: 12px;
+  right: 12px;
+  transform: scaleX(-1);
+}
+
+.alpona-divider {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 0;
+  color: var(--gold);
+  opacity: 0.8;
+}
+
+.section-title {
+  margin: 0 0 1rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.95rem, 5vw, 2.55rem);
+  font-weight: 400;
+  color: var(--gold);
+  text-shadow: 0 2px 12px rgba(245, 154, 22, 0.35);
+}
+
+.section-lead {
+  margin: 0 auto 1.35rem;
+  max-width: 520px;
+  color: var(--cream-muted);
+}
+
+/* ==========================================================================
+   Section 1: নিমন্ত্রণ (Hero)
+   ========================================================================== */
+.ganesha-blessing {
+  margin-bottom: 0.5rem;
+}
+
+.sacred-chant {
+  margin: 0.2rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--marigold);
+  letter-spacing: 0.04em;
+}
+
+.baby-name {
+  margin: 0.25rem 0 0.2rem;
+  font-family: var(--font-heading);
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 400;
+  color: var(--cream);
+  line-height: 1.2;
+  text-shadow: 0 4px 18px rgba(245, 154, 22, 0.45);
+}
+
+.baby-nickname {
+  font-size: 0.68em;
+  color: var(--gold);
+}
+
+.parents-line {
+  margin: 0 0 1.4rem;
+  font-size: 1.02rem;
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.photo-arch-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1rem 0 1.45rem;
+}
+
+.photo-royal-halo {
+  position: absolute;
+  top: -12px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 154, 22, 0.32) 0%, rgba(240, 197, 96, 0.08) 55%, transparent 72%);
+  pointer-events: none;
+}
+
+.photo-arch {
+  position: relative;
+  width: 214px;
+  height: 268px;
+  border-radius: 115px 115px 20px 20px;
+  border: 3px solid var(--gold);
+  padding: 7px;
+  background: linear-gradient(160deg, rgba(240, 197, 96, 0.28), rgba(42, 4, 13, 0.96) 55%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(245, 154, 22, 0.28);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.photo-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 12%;
+  border-radius: 105px 105px 14px 14px;
+}
+
+.photo-garland-badge {
+  margin-top: -12px;
+  position: relative;
+  z-index: 2;
+  padding: 0.26rem 0.95rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold), var(--marigold));
+  color: var(--alta-deep);
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--gold);
+  padding: 0.75rem;
+}
+
+.photo-status {
+  font-size: 0.86rem;
+  color: var(--cream-muted);
+}
+
+.invitation-copy {
+  margin: 0 auto 1.6rem;
+  max-width: 580px;
+  font-size: 1.04rem;
+  color: var(--cream);
+}
+
+/* 3D Thala Stage */
+.thala-stage-wrap {
+  margin: 1.2rem auto 1.5rem;
+  max-width: 520px;
+}
+
+.thala-canvas-container {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  border-radius: 24px;
+  border: 1px solid rgba(240, 197, 96, 0.35);
+  background: radial-gradient(circle at 50% 55%, rgba(245, 154, 22, 0.18), rgba(26, 2, 8, 0.88) 72%);
+  overflow: hidden;
+  touch-action: pan-y;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.thala-canvas-container.is-drop-target {
+  border-color: var(--gold);
+  box-shadow: 0 0 28px rgba(245, 154, 22, 0.55), inset 0 0 22px rgba(240, 197, 96, 0.25);
+}
+
+#thala-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+#thala-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.thala-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.thala-fallback[hidden] {
+  display: none;
+}
+
+.thala-fallback-svg {
+  width: 90%;
+  max-width: 300px;
+  height: auto;
+}
+
+.fallback-flame {
+  transform-origin: center bottom;
+  animation: flameFlicker 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes flameFlicker {
+  from { transform: scaleY(0.94) skewX(-2deg); opacity: 0.9; }
+  to { transform: scaleY(1.06) skewX(2deg); opacity: 1; }
+}
+
+.thala-controls {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.thala-hint {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--gold);
+}
+
+/* Ornate Pushpa-Dala (Draggable Flowers) */
+.draggable-garden {
+  margin: 1.4rem auto 0;
+  padding-top: 1.1rem;
+  max-width: 440px;
+  border-top: 1px dashed rgba(240, 197, 96, 0.35);
+}
+
+.garden-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.flower-tray--dala {
+  position: relative;
+  min-height: 76px;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 40%, rgba(245, 154, 22, 0.18), rgba(42, 4, 13, 0.85) 75%);
+  border: 2px solid rgba(240, 197, 96, 0.65);
+  box-shadow: inset 0 0 20px rgba(245, 154, 22, 0.18), 0 8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.95rem;
+  flex-wrap: wrap;
+}
+
+.drag-flower {
+  position: relative;
+  z-index: 20;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(240, 197, 96, 0.65);
+  background: radial-gradient(circle at 35% 30%, rgba(245, 154, 22, 0.25), rgba(74, 8, 24, 0.92));
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(245, 154, 22, 0.2);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.drag-flower:hover {
+  border-color: var(--cream);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 18px rgba(245, 154, 22, 0.45);
+}
+
+.drag-flower.is-dragging {
+  z-index: 80;
+  transition: none;
+}
+
+.drag-flower:active {
+  cursor: grabbing;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 209, 102, 0.65);
+}
+
+/* ==========================================================================
+   Section 2: কবিতা
+   ========================================================================== */
+.poem-stanzas {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.poem-stanza {
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: rgba(42, 4, 13, 0.48);
+  border: 1px solid rgba(240, 197, 96, 0.22);
+}
+
+.poem-line {
+  margin: 0.25rem 0;
+  font-size: clamp(1rem, 3.2vw, 1.15rem);
+  color: var(--cream);
+}
+
+/* ==========================================================================
+   Section 3: অনুষ্ঠান
+   ========================================================================== */
+.event-details {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  margin: 0 auto 1.4rem;
+  max-width: 560px;
+  text-align: left;
+}
+
+.event-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: rgba(42, 4, 13, 0.58);
+  border: 1px solid rgba(240, 197, 96, 0.28);
+}
+
+.event-item dt {
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.event-item dd {
+  margin: 0;
+  color: var(--cream);
+  text-align: right;
+}
+
+.countdown-box {
+  margin: 0 auto 1.4rem;
+  max-width: 480px;
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(245, 154, 22, 0.1);
+  border: 1px solid rgba(240, 197, 96, 0.35);
+}
+
+.countdown-label {
+  margin: 0 0 0.4rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.countdown-empty {
+  margin: 0;
+  color: var(--cream-muted);
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.cd-unit {
+  padding: 0.55rem 0.25rem;
+  border-radius: 12px;
+  background: rgba(42, 4, 13, 0.75);
+  border: 1px solid rgba(240, 197, 96, 0.3);
+}
+
+.cd-unit span {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--gold);
+  line-height: 1.2;
+}
+
+.cd-unit small {
+  font-size: 0.8rem;
+  color: var(--cream-muted);
+}
+
+.event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* ==========================================================================
+   Section 4: পরিবার
+   ========================================================================== */
+.family-group + .family-group {
+  margin-top: 1.6rem;
+}
+
+.family-subtitle {
+  margin: 0 0 0.9rem;
+  font-size: 1.15rem;
+  color: var(--marigold);
+  font-weight: 600;
+}
+
+.family-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+.family-arch {
+  padding: 1rem 0.9rem;
+  border-radius: 48px 48px 14px 14px;
+  border: 1.5px solid rgba(240, 197, 96, 0.45);
+  background: rgba(42, 4, 13, 0.62);
+}
+
+.family-role {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--gold);
+  margin-bottom: 0.15rem;
+}
+
+.family-name {
+  font-family: var(--font-heading);
+  font-size: 1.38rem;
+  font-weight: 400;
+  color: var(--cream);
+}
+
+/* ==========================================================================
+   Section 5: ভাগ্য বাছাই
+   ========================================================================== */
+.bhagya-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+  max-width: 440px;
+  margin: 0 auto 1.2rem;
+}
+
+.bhagya-token {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1rem 0.75rem;
+  border-radius: 40px 40px 14px 14px;
+  border: 1.5px solid var(--gold);
+  background: rgba(42, 4, 13, 0.72);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bhagya-token:hover {
+  transform: translateY(-3px);
+  background: rgba(245, 154, 22, 0.2);
+}
+
+.bhagya-token.is-selected {
+  background: linear-gradient(135deg, rgba(240, 197, 96, 0.28), rgba(245, 154, 22, 0.35));
+  box-shadow: 0 0 22px rgba(245, 154, 22, 0.45);
+}
+
+.token-icon {
+  font-size: 1.8rem;
+}
+
+.bhagya-result {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 1rem 1.2rem;
+  border-radius: 16px;
+  background: rgba(42, 4, 13, 0.72);
+  border: 1px solid rgba(240, 197, 96, 0.35);
+  min-height: 76px;
+  display: grid;
+  place-items: center;
+}
+
+.bhagya-placeholder {
+  margin: 0;
+  color: var(--cream-muted);
+}
+
+.bhagya-blessing-title {
+  margin: 0 0 0.25rem;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 1.08rem;
+}
+
+.bhagya-blessing-text {
+  margin: 0;
+  color: var(--cream);
+}
+
+/* ==========================================================================
+   Section 6: আশীর্বাদ
+   ========================================================================== */
+.blessing-form {
+  max-width: 500px;
+  margin: 0 auto 1.5rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid rgba(240, 197, 96, 0.4);
+  background: rgba(26, 2, 8, 0.85);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: rgba(255, 243, 217, 0.45);
+}
+
+.blessing-confirm {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: rgba(245, 154, 22, 0.14);
+  border: 1px solid rgba(240, 197, 96, 0.45);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.blessings-list {
+  max-width: 540px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  text-align: left;
+}
+
+.blessing-item {
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: rgba(42, 4, 13, 0.68);
+  border: 1px solid rgba(240, 197, 96, 0.32);
+}
+
+.blessing-author {
+  margin: 0 0 0.25rem;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.blessing-body {
+  margin: 0;
+  color: var(--cream);
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.site-footer {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 2rem 1rem 2.5rem;
+  font-size: 0.92rem;
+  color: var(--gold);
+  border-top: 1px solid rgba(240, 197, 96, 0.2);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Mobile-First 360px -> Desktop)
+   ========================================================================== */
+@media (min-width: 640px) {
+  .container {
+    padding: 0 5.8rem;
+  }
+
+  .garland-strand {
+    width: 20px;
+  }
+
+  .photo-arch {
+    width: 244px;
+    height: 304px;
+  }
+
+  .mandap-frame {
+    padding: 2.8rem 2.4rem 2.4rem;
+  }
+
+  .event-details {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .event-item--full {
+    grid-column: 1 / -1;
+  }
+
+  .family-grid--parents {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .family-grid--hosts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .bhagya-grid {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 580px;
+  }
+
+  .thala-canvas-container {
+    height: 320px;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Support
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .toran-sway,
+  .hanging-lamp,
+  .fallback-flame {
+    animation: none !important;
+  }
+
+  .curtain-door,
+  .curtain-center,
+  .mandap-curtain,
+  .mandap-frame,
+  .btn-gold,
+  .btn-outline-gold,
+  .bhagya-token {
+    transition: none !important;
+  }
+}
